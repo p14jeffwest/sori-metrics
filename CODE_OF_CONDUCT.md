@@ -6,7 +6,7 @@ personal attacks are not tolerated in issues, pull requests or any other project
 
 ## Reporting
 
-Report unacceptable behaviour to the maintainer at [CONTACT — AUTHOR TO FILL]. Reports are
+Report unacceptable behaviour to the maintainer at p14jeffwest@gmail.com. Reports are
 handled confidentially. The maintainer will review each report and respond with the actions
 described in the Contributor Covenant's enforcement guidelines (correction, warning, temporary
 or permanent ban).

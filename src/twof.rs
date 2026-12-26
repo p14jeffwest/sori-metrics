@@ -110,7 +110,7 @@ pub fn detail_source(reference: impl Source, test: impl Source) -> Result<Detail
     Ok(Detail::new(peaq::blocks_source(reference, test)?))
 }
 
-fn check(sample_rate: u32, channels: usize) -> Result<(), Error> {
+pub(crate) fn check(sample_rate: u32, channels: usize) -> Result<(), Error> {
     if sample_rate != peaq::SAMPLE_RATE {
         return Err(Error::SampleRate(sample_rate));
     }
@@ -264,7 +264,7 @@ pub struct Window {
 }
 
 impl Detail {
-    fn new(blocks: Blocks) -> Self {
+    pub(crate) fn new(blocks: Blocks) -> Self {
         let (m, _, _) = blocks.movs(0..blocks.frames);
         Self {
             score: TwoF::from(m),
@@ -311,7 +311,7 @@ impl Detail {
 
     /// Windows of `length` seconds every `hop` seconds from the start, as many as fit in the
     /// compared length (one window over everything if the signal is shorter than `length`).
-    /// R-36 (B) uses 3 s windows with a 1 s hop.
+    /// For example, 3 s windows with a 1 s hop.
     ///
     /// # Panics
     /// If `length` or `hop` is not positive.

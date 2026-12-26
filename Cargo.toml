@@ -1,11 +1,11 @@
 [package]
 name = "sori-metrics"
-version = "0.3.0"
+version = "0.4.0"
 edition = "2021"
 rust-version = "1.85"
 description = "Objective audio quality metrics in pure Rust: the 2f model (on an ITU-R BS.1387 Basic ear model), a ViSQOL v3 audio-mode compatible MOS for music, and BSS Eval v4 / SI-SDR scores for music source separation"
 license = "MIT OR Apache-2.0"
-authors = ["Jeff (p14jeffwest)"]
+authors = ["Heejin Park"]
 repository = "https://github.com/p14jeffwest/sori-metrics"
 readme = "README.md"
 keywords = ["audio", "quality", "metrics", "visqol", "mos"]
@@ -23,6 +23,9 @@ include = [
     "/examples/visqol.rs",
     "/examples/separation.rs",
 ]
+
+[features]
+diag = []
 
 [dependencies]
 

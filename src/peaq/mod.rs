@@ -28,7 +28,7 @@
 
 #![allow(clippy::cast_precision_loss, clippy::cast_possible_truncation)] // frame/bin counts ≪ 2^52
 
-mod bands;
+pub(crate) mod bands;
 mod nmr;
 
 use crate::fft::{Complex, Fft};
@@ -697,6 +697,10 @@ pub(crate) struct Blocks {
     pub(crate) nmr: Vec<f64>,
     /// Data range of each reference channel for `Total NMR` ([`nmr`]).
     pub(crate) nmr_bounds: Vec<Option<(usize, usize)>>,
+    /// Diagnostics: per block and band, `Pbin[k, n]` and the excitation levels
+    /// `(er, et)` in dB of the channel that sets it, `[n * Z + k]`.
+    #[cfg(feature = "diag")]
+    pub(crate) bands: Vec<(f32, f32, f32)>,
 }
 
 impl Blocks {
@@ -809,6 +813,8 @@ fn blocks_from<G: Signal>(
         weight: Vec::with_capacity(frames * ch),
         detection: Vec::with_capacity(frames),
         steps: Vec::with_capacity(frames),
+        #[cfg(feature = "diag")]
+        bands: Vec::with_capacity(frames * Z),
     };
     let (mut rf, mut rm, mut tf) = (Vec::with_capacity(ch), Vec::new(), Vec::with_capacity(ch));
     for n in 0..frames {
@@ -824,11 +830,24 @@ fn blocks_from<G: Signal>(
         let mut q_frame = 0.0;
         for k in 0..Z {
             let (mut p_bin, mut q_bin) = (0.0f64, 0.0f64);
+            #[cfg(feature = "diag")]
+            let mut at = 0;
             for c in 0..ch {
                 let (p, q) = detection(rf[c].level[k], tfs[c].level[k]);
+                #[cfg(feature = "diag")]
+                if p > p_bin || c == 0 {
+                    at = c;
+                }
                 p_bin = p_bin.max(p);
                 q_bin = q_bin.max(q);
             }
+            #[cfg(feature = "diag")]
+            #[allow(clippy::cast_possible_truncation)]
+            b.bands.push((
+                p_bin as f32,
+                rf[at].level[k] as f32,
+                tfs[at].level[k] as f32,
+            ));
             p_keep *= 1.0 - p_bin;
             q_frame += q_bin;
         }

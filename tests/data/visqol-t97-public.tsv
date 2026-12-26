@@ -1,4 +1,4 @@
-# item	decode	visqol_python_t97	visqol_rs_0.4.1	twof_python_t97	twof_sori_metrics  (M-02 2026-11-12; T-97 public 24 x 16 decodes, same 48 kHz aligned pairs)
+# item	decode	visqol_python_t97	visqol_rs_0.4.1	twof_python_t97	twof_sori_metrics  (2026-11-12; public items x 16 decodes of one harness run, same 48 kHz aligned pairs; *_t97 = values recorded by that run)
 acoustic-guitar	sori.cbr64	3.6292	4.2576	65.15	65.152
 acoustic-guitar	sori.cbr96	4.1908	4.6179	82.67	82.681
 acoustic-guitar	sori.cbr128	4.3173	4.6324	92.577	92.587

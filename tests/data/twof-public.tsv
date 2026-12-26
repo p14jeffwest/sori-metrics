@@ -1,4 +1,4 @@
-# arm	item	stream_tag	mms	adb	avg_mod_diff1  (seabass-2f outputs, M-01 2026-11-11)
+# arm	item	stream_tag	mms	adb	avg_mod_diff1  (seabass-2f 0.1.0 outputs, 2026-11-11)
 s64	acoustic-guitar	sori-iso-blk-msrule-att-g15-qsauto-rs-default-rtab.cbr64	65.196656	1.451537	20.501610
 s64	attack-castanets	sori-iso-blk-msrule-att-g15-qsauto-rs-default-rtab.cbr64	53.368468	2.038919	12.980589
 s64	attack-clapping	sori-iso-blk-msrule-att-g15-qsauto-rs-default-rtab.cbr64	64.437801	1.750614	8.122764

@@ -1,4 +1,4 @@
-//! Window/block outputs and the piece-by-piece (`Source`) paths (task M-07).
+//! Window/block outputs and the piece-by-piece (`Source`) paths.
 
 #![allow(clippy::many_single_char_names)] // short signal-generation names
 

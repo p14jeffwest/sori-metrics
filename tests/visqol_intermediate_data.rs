@@ -1,7 +1,7 @@
 //! Shape and internal-consistency checks for the `ViSQOL` v3 audio reference outputs of task
-//! T-113 (`data/visqol-intermediate/`, `visqol-python` 3.8.0 outputs only — see its README).
+//! The intermediate outputs (`data/visqol-intermediate/`, `visqol-python` 3.8.0 outputs only — see its README).
 //!
-//! These guard the data M-03 will compare against: two decodes per public item plus three
+//! These guard the reference data the `ViSQOL` tests compare against: two decodes per public item plus three
 //! synthetic pairs (51 here; 49 in the public export, which leaves out the one speech item),
 //! 32 bands each, and the relations
 //! between the aggregate fields and the per-patch fields that hold exactly in the recorded

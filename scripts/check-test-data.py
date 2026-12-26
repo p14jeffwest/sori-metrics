@@ -5,7 +5,7 @@ Every item name found in the test data (first column of the TSV files, JSON file
 their "pair"/"item" fields) must be one of the 24 public clips (ODAQ, vocadito, OpenGameArt)
 or a synthetic signal (`syn-*`). Also flags absolute paths and e-mail addresses.
 
-With `--no-speech` (the public export, D-0276) a speech item (`SPEECH`) is also a finding,
+With `--no-speech` (the public export) a speech item (`SPEECH`) is also a finding,
 and so is any file or line naming one.
 
 usage: python3 scripts/check-test-data.py [--no-speech] [crate_dir]   (exit 1 on any finding)

@@ -1,4 +1,4 @@
-//! 2f against reference outputs of the Python `seabass-2f` tool (outputs only — task M-01).
+//! 2f against reference outputs of the Python `seabass-2f` tool (outputs only).
 //!
 //! 1. Synthetic pairs (`common/signals.rs`, rebuilt here bit for bit): expected values are the
 //!    Python outputs on the WAVs written by `examples/write_fixtures.rs`.
@@ -51,7 +51,7 @@ fn synthetic_pairs_match_python_outputs() {
             s.avg_mod_diff1
         );
         // Against the Python tool. `clicks-noise` (6 ms clicks) is the known open difference
-        // of `AvgModDiff1` on very short transients (README §남은 차이): wider bound there.
+        // of `AvgModDiff1` on very short transients (README, "Known differences and limitations"): wider bound there.
         let (mms_tol, amd_tol) = if p.name == "clicks-noise" {
             (1.0, 0.08)
         } else {
@@ -115,7 +115,7 @@ fn public_set_matches_python_outputs() {
         "pairs {} |dMMS| median {m:.3} max {max:.3}; MOV rel median {a:.4} {b:.4}",
         d_mms.len()
     );
-    // Acceptance of task M-01.
+    // Acceptance criteria.
     // 5 arms per public item (24 here, 23 in the public export).
     assert!(d_mms.len() >= 5 * 23, "{}", d_mms.len());
     assert!(m <= 0.2 && max <= 1.0);

@@ -2,7 +2,7 @@
 //! signal against the reference's masked threshold, averaged over frames.
 //!
 //! The reference values are the outputs of the sori-mp3 project's own Python implementation
-//! (`peaq_nmr.py`, written from BS.1387-1 Annex 2, task T-04b), which the measurement harness
+//! (`peaq_nmr.py`, written from BS.1387-1 Annex 2), which the measurement harness
 //! used until this module. Its constants are reproduced here exactly, including its three
 //! documented choices (they move results by ≪ 0.1 dB):
 //!

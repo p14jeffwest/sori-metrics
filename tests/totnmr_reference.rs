@@ -1,5 +1,4 @@
-//! `Total NMR_B` against the outputs of the project's Python measurement (`peaq_nmr.py`,
-//! task M-08).
+//! `Total NMR_B` against the outputs of the project's Python measurement (`peaq_nmr.py`).
 //!
 //! 1. Synthetic pairs (`common/signals.rs`): expected values are the Python outputs on the
 //!    WAVs written by `examples/write_fixtures.rs`.

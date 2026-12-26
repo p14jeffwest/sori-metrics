@@ -444,3 +444,35 @@ pub fn score(
 ) -> Result<Visqol, Error> {
     Reference::new(reference, sample_rate, channels)?.score(test)
 }
+
+/// ViSQOL of one channel: channel `channel` of `test` against the same channel of
+/// `reference` (interleaved `f32` at 48 kHz with `channels` channels), with no mixing to mono.
+///
+/// [`score`] averages the channels to mono first, so a difference between the channels that
+/// cancels in the sum — side (L − R) noise — is invisible to it; scoring each channel this
+/// way shows it. For a signal whose channels are all equal it gives the same result as
+/// [`score`].
+///
+/// # Errors
+/// [`Error::SampleRate`] unless 48 kHz, [`Error::Channels`] for 0 channels or `channel` ≥
+/// `channels`, [`Error::TooShort`] if shorter than one patch.
+pub fn score_channel(
+    reference: &[f32],
+    test: &[f32],
+    sample_rate: u32,
+    channels: usize,
+    channel: usize,
+) -> Result<Visqol, Error> {
+    if sample_rate != AUDIO_SAMPLE_RATE {
+        return Err(Error::SampleRate(sample_rate));
+    }
+    if channels == 0 || channel >= channels {
+        return Err(Error::Channels(channels));
+    }
+    let pick = |x: &[f32]| -> Vec<f64> {
+        x.chunks_exact(channels)
+            .map(|f| f64::from(f[channel]))
+            .collect()
+    };
+    Analyzer::audio().score_mono(&pick(reference), &pick(test))
+}

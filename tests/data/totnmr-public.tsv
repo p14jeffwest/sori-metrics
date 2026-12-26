@@ -1,8 +1,8 @@
 # arm	item	totnmr_db
-# Total NMR_B (dB) from peaq_nmr.py (sori-mp3 conformance/scripts, T-04b) on the aligned 48 kHz
-# pairs of `conformance quality --work` (task M-08, encoders of main fdaded4). arm: n192/n160/n128/s96 =
+# Total NMR_B (dB) from peaq_nmr.py (the Python measurement of the sori-mp3 harness, written from
+# BS.1387-1 Annex 2) on the aligned 48 kHz pairs of that harness (encoders of sori-mp3 fdaded4). arm: n192/n160/n128/s96 =
 # sori CBR, gr = 160 + g0 + r, h10 = 128 + hf-cap:10, sv* = sori VBR, la128/l192/lv* = LAME 3.100.
-# Public items, speech item excluded (D-0276).
+# Public items, speech item excluded.
 n192	acoustic-guitar	-1.38353444646358792e+01
 n192	attack-castanets	-1.72066876506008057e+01
 n192	attack-clapping	-2.15846917493897372e+01

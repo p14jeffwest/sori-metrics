@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.4.0 (2026-12-26)
+
+Additive release: no existing API changed; scores of 2f, ViSQOL, Total NMR and the separation
+measures are identical to 0.3.0. MSRV stays 1.85; still no dependencies and no `unsafe`.
+
+- Feature `diag` (off by default; not a stable API): module `diag` with the per-block,
+  per-band values of the 2f comparison (`twof_bands`: `Pbin` and the excitation levels of
+  every ear-model band), the band centre frequencies and the crate's FFT — for research tools
+  that map where a score is lost. No existing API changed; scores are identical.
+- `visqol::score_channel`: ViSQOL of one channel against the same channel of the reference,
+  with no mixing to mono — shows side (L − R) differences that the mono average cancels. Equal
+  channels give the same score as `visqol::score`.
+- Validation against independent implementations run as black boxes (README, Accuracy):
+  Google's official ViSQOL C++ program on 184 pairs (|Δ| median 0.0054, at most 0.053 MOS;
+  `tests/data/visqol-cpp-public.tsv`) and GstPEAQ 0.6.1 on 152 pairs (Total NMR |Δ| median
+  0.0033 dB, at most 0.014 dB; `tests/data/gstpeaq-public.tsv`). `scripts/compare-reference-tools.py`
+  scores pairs with those programs and with this crate.
+
 ## 0.3.0 (2026-11-18)
 
 Additive release: no existing API changed, scores of 2f, ViSQOL and Total NMR are identical to

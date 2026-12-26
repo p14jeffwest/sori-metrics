@@ -4,6 +4,22 @@
 
 Objective perceptual audio quality metrics in pure Rust — no dependencies, no `unsafe`.
 
+## Why sori-metrics
+
+- **Fast.** On a 3-minute stereo pair, 2f is about 20 times faster than the Python package
+  `seabass-2f` (2.7 s against 54 s), and ViSQOL about 100 times faster than `visqol-python`
+  (7 to 8 s against 780 s), on one thread. The ViSQOL gap is smaller on short clips. See
+  [Speed](#speed) for the conditions.
+- **One library, no external programs.** 2f, ViSQOL v3 (audio mode), Total NMR and BSS Eval v4 /
+  SI-SDR in one Rust crate that also builds for WebAssembly, so a codec's test loop, a server or
+  a browser page can score directly instead of calling Python or C++ tools.
+- **Checked against the reference tools' outputs.** ViSQOL: |Δ| median 0.0054 MOS against
+  Google's C++ program (184 pairs) and against `visqol-python` (368 pairs). 2f: 0.011 MUSHRA
+  points against `seabass-2f` (92 pairs). Total NMR: 0.0033 dB against GstPEAQ (152 pairs).
+  See [Accuracy](#accuracy).
+- **Small memory.** Read piece by piece from disk, a 211 s stereo pair needs 18 MiB (2f) and
+  53 MiB (ViSQOL) for the whole process. See [Memory](#memory).
+
 - **2f model** (Kastner & Herre, 2019): estimated mean MUSHRA score (0–100) from two Model Output
   Variables of an **ITU-R BS.1387 (PEAQ®) Basic Version compatible** FFT ear model.
 - **ViSQOL v3 audio-mode compatible** MOS-LQO (1–5) for music and general audio.
@@ -28,7 +44,7 @@ method the code follows.
 
 ```toml
 [dependencies]
-sori-metrics = "0.3"
+sori-metrics = "0.4"
 ```
 
 ```rust
@@ -132,15 +148,15 @@ files.
 
 ## Accuracy
 
-Agreement with the Python reference tools, measured on their **outputs** on the same 48 kHz
-time-aligned WAV pairs. The items are 23 public music clips: ODAQ (10), vocadito (4, solo
+Agreement with the reference tools — the Python packages, Google's ViSQOL C++ program and
+GstPEAQ — measured on their **outputs** on the same 48 kHz time-aligned WAV pairs. The items are 23 public music clips: ODAQ (10), vocadito (4, solo
 singing) and OpenGameArt (9). (The development set also holds one speech clip; it is left out
 here and from the bundled test data, since the ViSQOL part is not meant for speech.)
 
 ### 2f vs `seabass-2f` (92 pairs)
 
-23 items × MP3 encodes at 64/96/128 kbit/s (an in-development encoder) and LAME 3.100 at
-128 kbit/s CBR.
+23 items × MP3 encodes at 64/96/128 kbit/s (sori-mp3, an MP3 encoder by the same author) and
+LAME 3.100 at 128 kbit/s CBR.
 
 | | value |
 |---|---|
@@ -158,11 +174,36 @@ conclusion.
 `Total NMR_B` reproduces a Python implementation of BS.1387 Annex 2 written for the
 measurement harness this crate grew out of (same constants, including three documented
 simplifications worth ≪ 0.1 dB each — see the `peaq` module docs). On 23 items × 14 encoder
-settings (MP3 CBR 96–192 and VBR V0/V2/V5 of the in-development encoder, LAME 3.100 at 128 and
+settings (MP3 CBR 96–192 and VBR V0/V2/V5 of sori-mp3, LAME 3.100 at 128 and
 192 kbit/s CBR and V0/V2/V5; 320 distinct decodes): |Δ| at most 1.8e-14 dB. Eight paired
 comparisons give the same mean differences and confidence intervals to three decimals.
 On a 211 s stereo pair the Python tool takes 8.3 s and 3.5 GB; here Total NMR adds about 25 %
 to the 2f time (3.9 s for both) and no memory.
+
+### ViSQOL vs Google's C++ program (184 pairs)
+
+Google's official ViSQOL C++ (commit a1598b1) was built from its public repository and run only
+as a program (default audio mode, `--batch_input_csv`; source not read) on 23 public items × 8
+decodes (LAME CBR 64/128/192 and V2, ffmpeg AAC 64/128, libopus 64/128), 16-bit WAV. This crate:
+|Δ| median 0.0054, at most 0.053 MOS (Pearson 0.99986), about 0.005 lower on average.
+`visqol-python` 3.8.0 against the C++ program: within 10⁻⁶ on 181 of 184 pairs, at most 0.0048.
+Values: `tests/data/visqol-cpp-public.tsv`. Pairs: each original resampled to 48 kHz, each
+decode decoded to 48 kHz by ffmpeg 6.1.1, shifted by the cross-correlation lag, cut to the
+original's length, not gain-matched, clipped to ±1. Scoring: `scripts/compare-reference-tools.py
+visqol` runs the three implementations on any list of pairs.
+
+### Total NMR and 2f vs GstPEAQ (152 pairs)
+
+GstPEAQ 0.6.1 (Basic Version), an independent PEAQ implementation, was built from its public
+repository and run only as a program (its printed model output variables recorded, its source
+not read) on 19 public items × 8 decodes (MP3 CBR 64/128 of sori-mp3, LAME 3.100 CBR 64/128/192
+and V2, ffmpeg AAC 128 and libopus 128). Total NMR: |Δ| median 0.0033 dB, at most 0.014 dB
+(Pearson 0.9999998), no codec standing out. 2f from GstPEAQ's `ADBB` and `AvgModDiff1B` with the
+published regression: |Δ| median 0.003, at most 1.8 MUSHRA points (the claves item, whose `ADB`
+is small). GstPEAQ itself does not meet the BS.1387-1 conformance tolerances, so this is
+agreement with a second implementation, not a conformance test. Values:
+`tests/data/gstpeaq-public.tsv` (pairs made as above, float WAV); scoring:
+`scripts/compare-reference-tools.py gstpeaq`.
 
 ### ViSQOL vs `visqol-python` 3.8.0 (368 pairs)
 
@@ -214,17 +255,20 @@ as a packed triangle). In wasm32 (inputs copied into linear memory) 21 s and 639
 memory. `museval` took 40 s and 2.0 GiB for the first minute of that song and was killed for
 lack of memory (8 GiB machine) on the whole song.
 
-### Speed (one 3-minute stereo pair, 48 kHz, release build, one thread, 2-core cloud VM)
+### Speed
+
+One 3-minute stereo pair, 48 kHz, release build, one thread, on a 2-core cloud VM.
 
 | | time |
 |---|---|
 | 2f, this crate | 2.7 s |
 | 2f, `seabass-2f` (warm / first call) | 54 s / 151 s |
 | ViSQOL, this crate | 7.9 s |
-| ViSQOL, `visqol-python` (≈ 2 s per 10–15 s pair, scaled) | ≈ 26 s (estimate) |
+| ViSQOL, `visqol-python` 3.8.0 (warm; synthetic 3-minute pair on which this crate takes 7.0–7.5 s) | 780 s |
 | ViSQOL, `visqol-rs` 0.4.1 | 124 s |
 
-Results are deterministic (same input → bit-identical output). On the 211 s pair of the
+Results are deterministic: the same input gives bit-identical output on the same platform
+(native and WebAssembly builds agree to about 15 significant digits). On the 211 s pair of the
 memory table below the current version takes 2.1 s (2f) and 6.8 s (ViSQOL).
 
 ### Memory

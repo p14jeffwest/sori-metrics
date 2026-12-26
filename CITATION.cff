@@ -7,10 +7,12 @@ abstract: >-
   model), a ViSQOL v3 audio-mode compatible MOS for music, Total NMR, and BSS Eval v4 / SI-SDR
   scores for music source separation.
 authors:
-  - name: "Jeff (p14jeffwest)"
-    # orcid: "https://orcid.org/[ORCID]"
-version: "0.3.0"
-date-released: "2026-11-18"
+  - given-names: "Heejin"
+    family-names: "Park"
+    alias: "Jeff (p14jeffwest)"
+    orcid: "https://orcid.org/0009-0002-8969-5197"
+version: "0.4.0"
+date-released: "2026-12-26"
 # Licensed MIT OR Apache-2.0 (see LICENSE-MIT, LICENSE-APACHE). Zenodo accepts one licence
 # identifier here, so only the first is named.
 license: MIT

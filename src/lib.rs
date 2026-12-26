@@ -67,6 +67,8 @@
 #![deny(missing_docs)]
 #![allow(clippy::doc_markdown)] // proper names (ViSQOL, PEAQ, MUSHRA) in prose
 
+#[cfg(feature = "diag")]
+pub mod diag;
 pub(crate) mod fft;
 pub mod peaq;
 pub mod separation;

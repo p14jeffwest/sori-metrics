@@ -1,12 +1,12 @@
-//! ViSQOL against the reference tool's outputs (task M-03; values only, no audio committed).
+//! ViSQOL against the reference tool's outputs (values only, no audio committed).
 //!
-//! - `data/visqol-intermediate/` (task T-113): `visqol-python` 3.8.0 intermediate outputs.
+//! - `data/visqol-intermediate/`: `visqol-python` 3.8.0 intermediate outputs.
 //!   Stage checks that need no audio: band centres, and the SVR stage (the reference
 //!   per-band similarities through our SVR give the reference MOS).
-//! - Synthetic pairs of T-113, rebuilt here (xorshift32 noise as described in its README).
-//! - `data/visqol-t97-public.tsv` (task M-02): public items × 16 decodes; runs only when
+//! - The synthetic pairs of that data set, rebuilt here (xorshift32 noise, see its README).
+//! - `data/visqol-t97-public.tsv`: public items × 16 decodes; runs only when
 //!   `SORI_VISQOL_PAIRS_DIR` points at the 48 kHz aligned pairs (`<item>.ref48.wav`,
-//!   `<item>.<decode>.dec48.wav`), as M-02 rebuilt them.
+//!   `<item>.<decode>.dec48.wav`), made as described in `data/visqol-intermediate/README.md`.
 
 #![allow(
     clippy::cast_precision_loss,
@@ -23,7 +23,7 @@ use sori_metrics::visqol::{gammatone::erb_space, svr, Analyzer};
 const PAIRS: &str = include_str!("data/visqol-intermediate/pairs.tsv");
 const BANDS: &str = include_str!("data/visqol-intermediate/bands.tsv");
 
-/// `pair → (moslqo, vnsim)` and `pair → (centre freqs, fvnsim)` from the T-113 table.
+/// `pair → (moslqo, vnsim)` and `pair → (centre freqs, fvnsim)` from the intermediate-output table.
 fn table() -> (
     BTreeMap<String, (f64, f64)>,
     BTreeMap<String, (Vec<f64>, Vec<f64>)>,
@@ -74,7 +74,7 @@ fn svr_stage_matches_reference() {
     }
 }
 
-/// xorshift32 in [−1, 1) as T-113 defines it.
+/// xorshift32 in [−1, 1) as the intermediate-output README defines it.
 fn xorshift(seed: u32, n: usize) -> Vec<f64> {
     let mut s = seed;
     (0..n)
@@ -92,7 +92,7 @@ fn sine(f: f64, i: usize) -> f64 {
     (2.0 * std::f64::consts::PI * f * t).sin()
 }
 
-/// T-113 synthetic signals, rounded to f32 as they were stored.
+/// The synthetic signals of the intermediate outputs, rounded to f32 as they were stored.
 fn synthetic() -> (Vec<f64>, Vec<f64>, Vec<f64>, Vec<f64>) {
     let n = 5 * 48_000;
     let u1 = xorshift(1, n);
@@ -140,7 +140,7 @@ fn synthetic_pairs() {
         "{}",
         b.moslqo
     );
-    // Pure-tone reference with added noise: the known open difference (README §남은 차이) —
+    // Pure-tone reference with added noise: the known open difference (README, "Known differences and limitations") —
     // the reference tool scores 3.38. Pinned so a change is noticed.
     let c = an.score_mono(&sr, &sd).unwrap();
     assert!((c.moslqo - 1.582_929).abs() < 1e-4, "{}", c.moslqo);
@@ -180,7 +180,7 @@ fn public_pairs_match_reference() {
     d.sort_by(f64::total_cmp);
     let (med, max) = (d[d.len() / 2], d[d.len() - 1]);
     eprintln!("pairs {} |dMOS| median {med:.4} max {max:.4}", d.len());
-    // Adoption criteria of M-02 / M-03.
+    // Adoption criteria.
     // 16 decodes per public item (24 items here, 23 in the public export).
     assert!(d.len() >= 16 * 23 && d.len() % 16 == 0, "{}", d.len());
     assert!(med <= 0.02 && max <= 0.1);
